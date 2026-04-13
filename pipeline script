@@ -1,0 +1,342 @@
+pipeline {
+    agent any
+
+    environment {
+        DOCKER_IMAGE = "23mis0625/java-app:latest"
+    }
+
+    stages {
+
+        stage('Clone Repository') {
+            steps {
+                git branch: 'main',
+                url: 'https://github.com/yashs2023-cpu/test_3_java.git'
+            }
+        }
+
+        stage('Build with Maven') {
+            steps {
+                bat '"C:\\Users\\Dell\\Documents\\apache-maven-3.9.14\\bin\\mvn.cmd" clean package'
+            }
+        }
+
+        stage('Build Docker Image') {
+            steps {
+                bat 'docker build -t %DOCKER_IMAGE% .'
+            }
+        }
+
+        stage('Push to DockerHub') {
+            steps {
+                withCredentials([usernamePassword(
+                    credentialsId: 'dockerhub',
+                    usernameVariable: 'USER',
+                    passwordVariable: 'PASS'
+                )]) {
+                    bat 'docker login -u %USER% -p %PASS%'
+                    bat 'docker push %DOCKER_IMAGE%'
+                }
+            }
+        }
+
+        stage('Deploy to Kubernetes') {
+            steps {
+                bat 'kubectl apply -f deployment.yaml --validate=false'
+            }
+        }
+    }
+
+    post {
+        success {
+            echo 'CI/CD Pipeline executed successfully!'
+        }
+        failure {
+            echo 'Pipeline failed. Please check logs.'
+        }
+    }
+}
+
+
+
+
+
+Perfect 👍 this is exactly what you need for **record + viva + revision**.
+I’ll give you a **clean summary of ALL issues + solutions** (short & clear).
+
+---
+
+# 🚀 🔥 CI/CD PROJECT – COMPLETE DOUBTS & SOLUTIONS
+
+---
+
+# 1️⃣ ❌ Maven not recognized
+
+### 🔴 Error:
+
+```text
+'mvn' is not recognized
+```
+
+### 🎯 Cause:
+
+Jenkins or system doesn’t know Maven path
+
+### ✅ Solution:
+
+* Install Maven
+* Add to PATH **OR**
+* Use direct path in pipeline:
+
+```groovy
+bat '"C:\\Users\\Dell\\Documents\\apache-maven-3.9.14\\bin\\mvn.cmd" clean package'
+```
+
+---
+
+# 2️⃣ ❌ No POM file error
+
+### 🔴 Error:
+
+```text
+There is no POM in this directory
+```
+
+### 🎯 Cause:
+
+Running Maven in wrong folder
+
+### ✅ Solution:
+
+```bash
+cd "your-project-folder"
+mvn clean package
+```
+
+✔ Ensure `pom.xml` is present
+
+---
+
+# 3️⃣ ❌ Path with spaces error
+
+### 🔴 Error:
+
+```text
+'C:\Users\Dell\Desktop\6TH' is not recognized
+```
+
+### 🎯 Cause:
+
+Spaces in folder name
+
+### ✅ Solution:
+
+```bash
+cd "full path with spaces"
+```
+
+---
+
+# 4️⃣ ❌ Dockerfile JAR not found
+
+### 🔴 Error:
+
+```text
+target/simple-java-app-1.0.jar not found
+```
+
+### 🎯 Cause:
+
+* JAR not created OR
+* Wrong name (`-SNAPSHOT`)
+
+### ✅ Solution:
+
+✔ Best fix:
+
+```dockerfile
+COPY target/*.jar app.jar
+```
+
+---
+
+# 5️⃣ ❌ Maven build didn’t create JAR
+
+### 🎯 Cause:
+
+Build failed or wrong folder
+
+### ✅ Solution:
+
+```bash
+mvn clean package
+```
+
+✔ Check:
+
+```text
+target/*.jar exists
+```
+
+---
+
+# 6️⃣ ❌ Docker not running
+
+### 🔴 Error:
+
+```text
+failed to connect to docker engine
+```
+
+### 🎯 Cause:
+
+Docker Desktop not started
+
+### ✅ Solution:
+
+👉 Start Docker Desktop
+
+---
+
+# 7️⃣ ❌ Jenkins cannot find Dockerfile
+
+### 🔴 Error:
+
+```text
+Dockerfile: no such file
+```
+
+### 🎯 Cause:
+
+Wrong filename or missing file
+
+### ✅ Solution:
+
+✔ File name must be:
+
+```text
+Dockerfile (no extension)
+```
+
+✔ Push to GitHub
+
+---
+
+# 8️⃣ ❌ Kubernetes authentication error
+
+### 🔴 Error:
+
+```text
+the server has asked for credentials
+```
+
+### 🎯 Cause:
+
+Jenkins not connected to cluster
+
+### ✅ Solution (quick):
+
+```groovy
+kubectl apply -f deployment.yaml --validate=false
+```
+
+### ✅ Solution (proper):
+
+* Add kubeconfig in Jenkins credentials
+
+---
+
+# 9️⃣ ❌ Old website still showing
+
+### 🎯 Cause:
+
+Kubernetes using cached image
+
+### ✅ Solution:
+
+```bash
+kubectl rollout restart deployment java-app
+```
+
+---
+
+# 🔟 ❌ Port not accessible
+
+### 🎯 Cause:
+
+Wrong NodePort or port blocked
+
+### ✅ Solution:
+
+✔ Change NodePort:
+
+```yaml
+nodePort: 30030
+```
+
+✔ Access:
+
+```text
+http://localhost:30030
+```
+
+---
+
+# 1️⃣1️⃣ ❌ Jenkins not using latest code
+
+### 🎯 Cause:
+
+Old commit or cache
+
+### ✅ Solution:
+
+```bash
+git add .
+git commit -m "update"
+git push
+```
+
+---
+
+# 🚀 FINAL WORKING FLOW
+
+```text
+VS Code → GitHub → Jenkins → Maven → Docker → DockerHub → Kubernetes
+```
+
+---
+
+# 🧠 FULL PROJECT SUMMARY (FOR VIVA)
+
+> "We developed a Maven-based Java application, pushed it to GitHub, and created a Jenkins pipeline to automate CI/CD. The pipeline builds the project using Maven, containerizes it using Docker, pushes the image to DockerHub, and deploys it to Kubernetes using a NodePort service."
+
+---
+
+# 🎯 FINAL PIPELINE FLOW
+
+1. Clone code
+2. Build using Maven
+3. Build Docker image
+4. Push to DockerHub
+5. Deploy to Kubernetes
+
+---
+
+# 🔥 FINAL RESULT
+
+✔ Fully automated CI/CD pipeline
+✔ Zero manual deployment
+✔ Scalable using Kubernetes
+
+---
+
+# 🎉 YOU ARE DONE
+
+You now have:
+✔ Working project
+✔ Debug knowledge
+✔ Viva-ready explanation
+
+---
+
+If you want:
+👉 I can give **PDF record format / diagrams / screenshots content** for submission 🔥
